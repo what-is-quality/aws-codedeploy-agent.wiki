@@ -28,6 +28,7 @@ Rakefile 문법을 잘 아는 건 아니기 때문에 참고할 링크가 몇 �
   - `spec/` 안의 테스트들을 실행한다.
 - [Cucumber::Rake::Task](https://www.rubydoc.info/gems/cucumber/Cucumber/Rake/Task): Cucumber gem에서 제공.
   - `features/` 안의 테스트들을 실행한다. cucumber 자체는 들어봤지만 사용하는 건 처음 봤다.
+  - 통합 테스트 할 때 사용하고 있다. (`rake test-integration`)
 
 
 파라미터 없이 `rake`를 실행하면 default task가 실행된다.
