@@ -35,7 +35,7 @@ Rakefile 문법을 잘 아는 건 아니기 때문에 참고할 링크가 몇 �
 - default task는 `:version_tracking` 태스크와 `:test` 태스크를 실행한다.
 - `:version_tracking`은 가장 최근 커밋의 해시로 .version 파일을 만든다. (즉 중요하지 않다.)
 - `:test`는 위에서 봤듯 `test/`안의 unit test들을 테스트한다. 그리고 `:spec` 태스크를 실행한다.
-- `:spec` 역시 위에서 봤듯 `spec/ 안의 테스트들을 실행한다.
+- `:spec` 역시 위에서 봤듯 `spec/` 안의 테스트들을 실행한다.
 
 이게 끝인데... 그럼 대체 빌드는 어디서 일어나는거지?? test를 하면 build가 된다는건 말이 안된다.
 
