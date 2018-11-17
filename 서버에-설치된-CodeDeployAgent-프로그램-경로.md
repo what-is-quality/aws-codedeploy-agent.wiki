@@ -3,3 +3,6 @@
 ``/opt/codedeploy-agent``
 #### 로그 위치 
 ``/var/log/aws/codedeploy-agent``
+#### 배포된 프로젝트 파일 저장소
+``/opt/codedeploy-agent/deployment-root/{배포-애플리케이션-식별자}/{배포-유니크-식별자}/deployment-archive/``
+
