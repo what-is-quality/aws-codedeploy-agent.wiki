@@ -55,3 +55,4 @@
 * codedeploy-agent 는 gem 이 아닌데, 왜 gemspec 이 있을까?
   * https://www.rubydoc.info/gems/aws-codedeploy-agent/0.1.0#Install_and_Run
   * https://rubygems.org/gems/aws-codedeploy-agent/versions/0.1.0
+  * 지민님임 찾아준 링크를 보니 gem으로 설치 후 agent를 실행하는 방법이 존재하는 것 같다
