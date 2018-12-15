@@ -42,8 +42,7 @@ aws deploy create-deployment
 2018-12-15 15:43:59 WARN  [codedeploy-agent(2824)]: InstanceAgent::Plugins::CodeDeployPlugin::CommandPoller: Calling PutHostCommandComplete: "Code Error" 
 
 ```
-
-
-
-* #152 오류 픽스 버전으로 배포 테스트 시, OVERWRITE option을 줘도, RETAIN 방식으로 동작함. 
+* 이렇게 오류가 나면, 파일 복사가 중지되기 때문에, 일부 파일은 삭제되고, 일부 파일은 추가되는 이상 현상이 발생함. 
+* 폴더 Symlink 오류 픽스 버전 (#152)으로 배포 테스트 시, OVERWRITE option을 줘도, RETAIN 방식으로 동작함. 
+  * 파일 Symlink으로 테스트한건데, 왜 이땐 오류가 안난건지 모르겠음 😦 
 
