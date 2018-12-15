@@ -46,3 +46,7 @@
 /opt/codedeploy-agent/vendor/gems/gli-2.11.0/lib/gli/app_support.rb:297:in `call_command'
 /opt/codedeploy-agent/vendor/gems/gli-2.11.0/lib/gli/app_support.rb:79:in `run'
 ```
+
+## 원인 추정
+> booting child: error during start or run: NoMethodError - undefined method `underscore' for Seahorse::Util:Module - /opt/codedeploy-agent/lib/instance_agent/plugins/codedeploy/command_executor.rb:51:in `command'
+* 로그를 보면 `Seahorse::Util::Module 의 underscore` 를 호출했지만 underscore 라는 메서드가 없어서 에러가 나는 상황이다.
