@@ -53,5 +53,5 @@
 
 ## 의문점
 * codedeploy-agent 는 gem 이 아닌데, 왜 gemspec 이 있을까?
-* https://www.rubydoc.info/gems/aws-codedeploy-agent/0.1.0#Install_and_Run
-* https://rubygems.org/gems/aws-codedeploy-agent/versions/0.1.0
+  * https://www.rubydoc.info/gems/aws-codedeploy-agent/0.1.0#Install_and_Run
+  * https://rubygems.org/gems/aws-codedeploy-agent/versions/0.1.0
