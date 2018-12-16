@@ -51,6 +51,10 @@
 > booting child: error during start or run: NoMethodError - undefined method `underscore' for Seahorse::Util:Module - /opt/codedeploy-agent/lib/instance_agent/plugins/codedeploy/command_executor.rb:51:in `command'
 * 로그를 보면 `Seahorse::Util::Module 의 underscore` 를 호출했지만 underscore 라는 메서드가 없어서 에러가 나는 상황이다.
 
+## 해결 방법
+> /opt/codedeploy-agent/vendor/gems 에 보면 codedeploy-agent에서 필요한 gem 들이 있는 것으로 보인다. 에이전트 실행 시 이 경로에 있는 gem 들을 로드하도록 수정하면 될 것 같다.
+
+
 ## 의문점
 * codedeploy-agent 는 gem 이 아닌데, 왜 gemspec 이 있을까?
   * https://www.rubydoc.info/gems/aws-codedeploy-agent/0.1.0#Install_and_Run
