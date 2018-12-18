@@ -55,6 +55,7 @@ aws deploy create-deployment
 
 #### 폴더가 Symlink인 경우
 * source 폴더가 Symlink이고, destination에 이미 존재하는 폴더가 Symlink인 경우
+   * 복사된다. 그런데 이전에 있던 버그 때문에, Symlink가 복사되진 않는다. #199 이슈 픽스되면, Symlink 까지 잘 복사될거다. 
 * source 폴더가 Symlink이고, destination에 이미 존재하는 폴더는 일반 파일인 경우
 
 ### source가 Symlink인 경우 
@@ -62,5 +63,7 @@ aws deploy create-deployment
 * source가 폴더인 경우
 
 
+## 기타
+* OVERWRITE 했던 폴더는 재배포때 지워지지 않는다. 덮어 씌운거니까, 지워져야할 것 같은데, 또다른 버그로 보인다. 
 
 
