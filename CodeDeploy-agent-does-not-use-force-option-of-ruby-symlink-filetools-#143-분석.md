@@ -46,3 +46,20 @@ aws deploy create-deployment
 * 폴더 Symlink 오류 픽스 버전 (#152)으로 배포 테스트 시, OVERWRITE option을 줘도, RETAIN 방식으로 동작함. 
   * 파일 Symlink으로 테스트한건데, 이땐 왜 오류가 안난건지 모르겠음 😦 
 
+## OVERWRITE 옵션 영향범위 테스트 케이스 
+> 수동으로라도 테스트해봐야겠음 🤔
+### source 하위 파일 / 폴더가 Symlink인 경우
+#### 파일이 Symlink인 경우
+* 배포 파일이 Symlink이고, 서버에 이미 존재하는 파일이 Symlink인 경우
+* 배포 파일이 Symlink이고, 서버에 이미 존재하는 파일은 일반 파일인 경우
+#### 폴더가 Symlink인 경우
+* 배포 폴더가 Symlink이고, 서버에 이미 존재하는 폴더가 Symlink인 경우
+* 배포 폴더가 Symlink이고, 서버에 이미 존재하는 폴더는 일반 파일인 경우
+
+### source가 Symlink인 경우 
+* source가 파일인 경우
+* source가 폴더인 경우
+
+
+
+
