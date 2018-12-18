@@ -50,9 +50,8 @@ aws deploy create-deployment
 > 수동으로라도 테스트해봐야겠음 🤔
 ### source 하위 파일 / 폴더가 Symlink인 경우
 #### 파일이 Symlink인 경우
-* source 파일이 Symlink이고, destination에 이미 존재하는 파일이 Symlink인 경우
+* source 파일이 Symlink이고, destination에 이미 파일이 존재하는 경우
    * AS-IS. Errno::EEXIST 오류 발생. 일부 파일만 배포됨.
-* source 파일이 Symlink이고, destination에 이미 존재하는 파일은 일반 파일인 경우
 
 #### 폴더가 Symlink인 경우
 * source 폴더가 Symlink이고, destination에 이미 존재하는 폴더가 Symlink인 경우
