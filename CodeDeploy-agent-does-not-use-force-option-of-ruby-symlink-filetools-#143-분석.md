@@ -22,12 +22,12 @@ aws deploy create-deployment
 |------------------------------------------|-----------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | source 하위 파일 / 폴더가 Symlink인 경우 | 파일이 Symlink인 경우 | source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우 | 오류남 (폴더 Symlink 오류 픽스 버전 (#152)으로 배포 테스트 시, OVERWRITE option을 줘도, RETAIN 방식으로 동작함. 😦)                                                                                                                                   |
 |                                          | 폴더가 Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. (복사된다. 그런데 이전에 있던 버그 때문에, Symlink가 복사되진 않는다. #199 이슈 픽스되면, Symlink 까지 잘 복사될거다. 그러나 OVERWRITE 했던 폴더가 재배포때 지워지지 않는다. 덮어 씌운거니까, 지워져야할 것 같은데, 또다른 버그로 보인다.) |
-|                                          |                       | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             |                                                                                                                                                                                                                                                    |
-|                                          |                       | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일인 경우                     | 오류남                                                                                                                                                                                                                                             |
+|                                          |                       | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             | 오류남                                                                                                                                                                                                                                                    |
+|                                          |                       | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우                     | 오류남                                                                                                                                                                                                                                             |
 | source가 Symlink인 경우                  | 파일이 Symlink인 경우 |                                                                                           |                                                                                                                                                                                                                                                    |
 |                                          | 폴더가 Symlink인 경우 |                                                                                           |                                                                                                                                                                                                                                                    |
 #### 에러 로그 
-**source가 Symlink 파일이고, destination에 동일한 이름의 일반 파일 / Symlink 파일이 존재하는 경우**
+**source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우**
 ```
 2018-12-15 15:43:59 ERROR [codedeploy-agent(2824)]: InstanceAgent::Plugins::CodeDeployPlugin::CommandPoller: Error during perform: Errno::EEXIST - File exists @ syserr_fail2_in - /tmp/apps/app/symlink-file.txt - /usr/lib/ruby/2.3.0/fileutils.rb:358:in `symlink'
 /usr/lib/ruby/2.3.0/fileutils.rb:358:in `block in ln_s'
@@ -54,7 +54,9 @@ aws deploy create-deployment
 2018-12-15 15:43:59 WARN  [codedeploy-agent(2824)]: InstanceAgent::Plugins::CodeDeployPlugin::CommandPoller: Calling PutHostCommandComplete: "Code Error" 
 ```
 
-**source가 Symlink 폴더이고, destination에 동일한 이름의 일반 파일이 존재하는 경우**
+**source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우**
+
+**source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우**
 ```
 2018-12-18 12:17:48 ERROR [codedeploy-agent(2824)]: InstanceAgent::Plugins::CodeDeployPlugin::CommandPoller: Error during perform: Errno::EEXIST - File exists @ dir_s_mkdir - /tmp/apps/app/181218-sym-folder - /usr/lib/ruby/2.3.0/fileutils.rb:253:in `mkdir'
 /usr/lib/ruby/2.3.0/fileutils.rb:253:in `fu_mkdir'
