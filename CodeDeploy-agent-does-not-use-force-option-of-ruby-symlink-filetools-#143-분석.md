@@ -20,7 +20,7 @@ aws deploy create-deployment
 | depth 1                                  | depth 2               | condition                                                                                 | result                                                                                                                                                                                                                                             |
 |------------------------------------------|-----------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | appspec > source 하위 파일 / 폴더가 Symlink인 경우 | 파일이 Symlink인 경우 | source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우 | 오류남 (폴더 Symlink 오류 픽스 버전 (#152)으로 배포 테스트 시, OVERWRITE option을 줘도, RETAIN 방식으로 동작함. 😦)                                                                                                                                   |
-|                                          | 폴더가 Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. (복사된다. 그런데 이전에 있던 버그 때문에, Symlink가 복사되진 않는다. #199 이슈 픽스되면, Symlink 까지 잘 복사될거다. 그러나 OVERWRITE 했던 폴더가 재배포때 지워지지 않는다. 덮어 씌운거니까, 지워져야할 것 같은데, 또다른 버그로 보인다.) |
+|                                          | 폴더가 Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. (복사된다. 그런데 이전에 있던 버그 때문에, Symlink가 복사되진 않는다. #199 이슈 픽스되면, Symlink 까지 잘 복사될거다. |
 |                                          |                       | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             | 오류남                                                                                                                                                                                                                                                    |
 |                                          |                       | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우                     | 오류남                                                                                                                                                                                                                                             |
 #### 에러 로그 
@@ -81,4 +81,31 @@ aws deploy create-deployment
 2018-12-18 12:17:48 WARN  [codedeploy-agent(2824)]: InstanceAgent::Plugins::CodeDeployPlugin::CommandPoller: Calling PutHostCommandComplete: "Code Error"
 2018-12-18 12:17:48 INFO  [codedeploy-agent(2824)]: Version file found in /opt/codedeploy-agent/.version with agent version OFFICIAL_1.0-1.1597_deb.
 ```
+
+### 기타 발견사항
+* Symlink source 폴더를 OVERWRITE 옵션으로 배포했을 때, 이미 폴더가 존재하는 경우 Symlink가 생성되지 않는다. 
+   * clean-up 파일에 Symlink source 폴더가 추가되지 않는다. Symlink가 연결되어있는 폴더의 하위 파일들만 뜬다.
+   * OVERWRITE 상관없이 발생하는 오류인가.. ☹️
+#### 0fdac339-53b0-43d4-809a-26851ab1672f-cleanup 
+```
+/tmp/apps/app/modules/.DS_Store
+/tmp/apps/app/modules/site1
+/tmp/apps/app/modules/site1/module2
+/tmp/apps/app/modules/site1/module2/public
+/tmp/apps/app/modules/site1/module2/public/test
+/tmp/apps/app/modules/site1/module2/apps
+/tmp/apps/app/modules/site1/module2/apps/test
+/tmp/apps/app/modules/site1/module1
+/tmp/apps/app/modules/site1/module1/public
+/tmp/apps/app/modules/site1/module1/public/test
+/tmp/apps/app/modules/site1/module1/apps
+/tmp/apps/app/modules/site1/module1/apps/test
+/tmp/apps/app/modules/site1/.DS_Store
+/tmp/apps/app/symlink-folder/module2
+/tmp/apps/app/symlink-folder/module2/public
+/tmp/apps/app/symlink-folder/module2/public/test
+/tmp/apps/app/symlink-folder/module2/apps
+/tmp/apps/app/symlink-folder/module2/apps/test
+/tmp/apps/app/symlink-folder/module1
+/tmp/apps/app/symlink-folder/module1/public``` 
 
