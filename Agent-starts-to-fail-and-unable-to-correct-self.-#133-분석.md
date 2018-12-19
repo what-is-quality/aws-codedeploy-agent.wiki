@@ -55,6 +55,12 @@
 ## 조사 내용
 ### Rails 에서는 어떤 식으로 gem 을 로드하는지 분석
 * https://anti-pattern.com/bundler-setup-vs-bundler-require 에 있는 내용과 같이 `Bundler.setup` 을 이용하여 로드하고 있었음
+### require 를 할 때 특정 경로에 있는 gem을 로드할 수 있는지 검색
+* https://medium.com/@aayushsharda/why-to-use-load-path-in-ruby-ce971bc1d864 에 있는 내용을 보면 $LOAD_PATH 라는 전역변수에 지정된 패스에서 읽어들이는 듯 했다.
+* `/opt/codedeploay-agent/vendor/gems` 경로를 $LOAD_PATH에 추가해봤지만 제대로 읽어들이질 못했다.
+* 그래서 정확하게 `/opt/codedeploy-agent/vendor/gems/aws-sdk-core-2.10.104/lib` 를 추가해보았더니 해당 경로의 gem 을 로드하였다
+* recursive하게 특정 경로 하위의 gem들을 추가할 수 있는 방법을 찾아보았다.  https://stackoverflow.com/questions/2587128/what-is-the-quickest-way-to-recursively-add-directories-onto-the-load-path-in-r 의 내용대로 적용해보니 제대로 동작되는 것을 확인하였다.
+
 
 ## 해결 방법
 > /opt/codedeploy-agent/vendor/gems 에 보면 codedeploy-agent에서 필요한 gem 들이 있는 것으로 보인다. 에이전트 실행 시 이 경로에 있는 gem 들을 로드하도록 수정하면 될 것 같다.
