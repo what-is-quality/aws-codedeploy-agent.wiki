@@ -60,6 +60,21 @@
 * `/opt/codedeploay-agent/vendor/gems` 경로를 $LOAD_PATH에 추가해봤지만 제대로 읽어들이질 못했다.
 * 그래서 정확하게 `/opt/codedeploy-agent/vendor/gems/aws-sdk-core-2.10.104/lib` 를 추가해보았더니 해당 경로의 gem 을 로드하였다
 * recursive하게 특정 경로 하위의 gem들을 추가할 수 있는 방법을 찾아보았다.  https://stackoverflow.com/questions/2587128/what-is-the-quickest-way-to-recursively-add-directories-onto-the-load-path-in-r 의 내용대로 적용해보니 제대로 동작되는 것을 확인하였다.
+### 기존 코드에서 load_path 를 추가하는 부분을 발견하게 됨
+해당 내용에 대해 분석을 하다보니 다음과 같은 코드가 관련된 작업을 하기 위한 코드였음을 알게 되었음
+$:는 $LOAD_PATH 를 의미하는 alias 이었고 거기에 lib를 추가하는 코드가 있었음.
+하지만 위에 서술한대로 lib를 추가한다고해서 recursive하게 경로들을 추가해주는게 아니라 각각 gem의 경로안에 있는 lib들을 추가해줘야 한다
+```
+# Set the environment variables for ruby libs and vendor provided gems
+# This is required so that the agent can run without requiring an init script
+# if installed as a gem
+
+agent_dir = "/opt/codedeploy-agent"
+$:.unshift "#{agent_dir}/lib"
+# Required for integration tests to run correctly
+$:.unshift File.join(File.dirname(File.expand_path('..', __FILE__)), 'lib')
+```
+
 
 
 ## 해결 방법
