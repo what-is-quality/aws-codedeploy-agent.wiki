@@ -80,7 +80,7 @@ libs = File.expand_path("/opt/codedeploy-agent/vendor/gems/**/lib", __FILE__)
 $:.unshift *Dir.glob(libs) 
 ```
 irb에서 실행할 떄는 잘 적용이 되는 것처럼 보이는데 실코드에 넣으니 다음과 같은 에러가 난다.
-`error: undefined method `symbolize_keys' for #<Hash:0x00000001d06f50>`
+`error: undefined method 'symbolize_keys' for #<Hash:0x00000001d06f50>`
 
 ## 해결 방법
 > /opt/codedeploy-agent/vendor/gems 에 보면 codedeploy-agent에서 필요한 gem 들이 있는 것으로 보인다. 에이전트 실행 시 이 경로에 있는 gem 들을 로드하도록 수정하면 될 것 같다.
