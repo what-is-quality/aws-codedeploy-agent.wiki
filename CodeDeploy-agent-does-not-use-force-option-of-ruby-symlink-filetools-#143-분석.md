@@ -84,6 +84,7 @@ aws deploy create-deployment
 ```
 
 ### 기타 발견사항
+* Symlink 폴더를 배포할 때, 동일 경로에 일반 폴더가 서버에 존재하는 경우, 폴더가 OVERWRITE 되지 않음. ( 오류는 안남 ) => 원인 분석 필요
 * Symlink source 폴더를 OVERWRITE 옵션으로 배포했을 때, 이미 폴더가 존재하는 경우 Symlink가 생성되지 않는다. 
    * clean-up 파일에 Symlink source 폴더가 추가되지 않는다. Symlink가 연결되어있는 폴더의 하위 파일들만 뜬다.
       * OVERWRITE 상관없이 발생하는 오류인가.. ☹️
