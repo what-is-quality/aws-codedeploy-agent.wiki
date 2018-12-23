@@ -89,6 +89,15 @@ Gem.use_paths(nil, Gem.path << "/opt/codedeploy-agent/vendor")
 ```
 라는 코드가 있다. GEM_PATH에 PATH를 추가해주는 것 같다. 근데 문제는 이 PATH는 LOAD_PATH와는 다르게 배열 순서의 영향을 받지 않는 것같다. GEM_PATH 보다는 LOAD_PATH 가 더 우선순위가 있는 것 같다. 아마 core_ext가 LOAD_PATH의 어딘가에서 이미 로드되고 그 이후 불려서 그런 것이 아닐까?
 
+core_ext.rb로 vendor하위를 검색해보니 simple_pid라는 gem 에 core_ext가 또 있었다.
+
+```
+[root@ip-172-31-27-89 lib]# find ../vendor/ -name 'core_ext.rb'
+../vendor/gems/simple_pid-0.2.1/lib/core_ext.rb
+../vendor/gems/process_manager-0.0.13/lib/core_ext.rb
+```
+
+
 ## 해결 방법
 > /opt/codedeploy-agent/vendor/gems 에 보면 codedeploy-agent에서 필요한 gem 들이 있는 것으로 보인다. 에이전트 실행 시 이 경로에 있는 gem 들을 로드하도록 수정하면 될 것 같다.
 ### 시도 내용
