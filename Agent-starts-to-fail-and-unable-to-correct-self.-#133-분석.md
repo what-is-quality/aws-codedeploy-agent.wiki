@@ -82,6 +82,13 @@ $:.unshift *Dir.glob(libs)
 irb에서 실행할 떄는 잘 적용이 되는 것처럼 보이는데 실코드에 넣으니 다음과 같은 에러가 난다.
 `error: undefined method 'symbolize_keys' for #<Hash:0x00000001d06f50>`
 
+원인은 lib/core.ext.rb 에서 Hash 클래스에 symbolize_keys를 정의해주는 부분이 있는데 이것이 제대로 호출이 안된 것 같다.
+core_ext는 lib/instance_agent.rb에서 require해주고 있는데 여기 보면 
+```
+Gem.use_paths(nil, Gem.path << "/opt/codedeploy-agent/vendor")
+```
+라는 코드가 있다. GEM_PATH에 PATH를 추가해주는 것 같다. 근데 문제는 이 PATH는 LOAD_PATH와는 다르게 배열 순서의 영향을 받지 않는 것같다. GEM_PATH 보다는 LOAD_PATH 가 더 우선순위가 있는 것 같다. 아마 core_ext가 LOAD_PATH의 어딘가에서 이미 로드되고 그 이후 불려서 그런 것이 아닐까?
+
 ## 해결 방법
 > /opt/codedeploy-agent/vendor/gems 에 보면 codedeploy-agent에서 필요한 gem 들이 있는 것으로 보인다. 에이전트 실행 시 이 경로에 있는 gem 들을 로드하도록 수정하면 될 것 같다.
 ### 시도 내용
