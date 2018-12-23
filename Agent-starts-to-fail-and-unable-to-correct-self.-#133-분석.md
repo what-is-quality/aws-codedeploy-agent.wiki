@@ -99,6 +99,11 @@ core_ext.rb로 vendor하위를 검색해보니 simple_pid라는 gem 에 core_ext
 
 load_path에 추가할 때 lib를 최우선 순위, 그다음 vendor로 지정하면 해결될 것으로 보인다. 다만 simple-pid가 제대로 돌아갈 것인지에 대한 검토가 필요하다.(다만 이 부분은 문제가 있다면 원래도 그러할 것으로 추정됨)
 
+검토해보니 simple_pid.rb 에 다음과 같이 경로를 명시적으로 지정해서 로드해주고 있었다. 그로 인해 문제는 없을 것으로 판단된다.
+```
+require File.dirname(__FILE__) + '/core_ext'
+```
+
 ## 해결 방법
 > /opt/codedeploy-agent/vendor/gems 에 보면 codedeploy-agent에서 필요한 gem 들이 있는 것으로 보인다. 에이전트 실행 시 이 경로에 있는 gem 들을 로드하도록 수정하면 될 것 같다.
 ### 시도 내용
