@@ -16,13 +16,21 @@ aws deploy create-deployment
 서버에서 Symlink 파일을 직접 생성한 후, 동일한 경로에 Symlink 파일을 만들어서 배포 시도. 
 
 ## OVERWRITE 옵션 영향범위 테스트 케이스 
+| depth 1                                                       | depth 2              | condition                                                                                 | 변경전                            | 변경후                                                                                           |
+|---------------------------------------------------------------|----------------------|-------------------------------------------------------------------------------------------|-----------------------------------|--------------------------------------------------------------------------------------------------|
+| appspec > source 하위 폴더 안에 Symlink 파일/폴더가 있는 경우 | 파일 Symlink인 경우  | source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우 | 오류남                            | 정상처리                                                                                         |
+|                                                               | 폴더  Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. 하지만 Symlink 복사안됨 | 오류안남. Symlink 복사안됨. OVERWRITE된 폴더를 삭제하여, 재배포를 해도 해당 폴더가 삭제되지 않음 |
+|                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             | 오류남                            | 정상처리                                                                                         |
+|                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우                | 오류남                            | 정상처리                                                                                         |
+| appspec > source가 Symlink인 경우                             | 파일 Symlink인 경우  | -                                                                                         | 오류남                            | 정상처리                                                                                         |
+|                                                               | 폴더 Symlink인 경우  | -                                                                                         | 오류남                            | 오류안남. Symlink 복사안됨.                                                                      |
 
-| depth 1                                            | depth 2               | condition                                                                                 | 변경전                                                                                                                          | 변경후   |
-|----------------------------------------------------|-----------------------|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|----------|
-| appspec > source 하위 파일 / 폴더가 Symlink인 경우 | 파일이 Symlink인 경우 | source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우 | 오류남                                                                                                                          | 정상처리 |
-|                                                    | 폴더가 Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. 하지만 Symlink 복사안됨 |오류안남. 하지만 Symlink 복사안됨|
-|                                                    |                       | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             | 오류남                                                                                                                          | 정상처리 |
-|                                                    |                       | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우                | 오류남                                                                                                                          | 정상처리  |
+#### 요약
+* Symlink 함수에 force 옵션을 추가해도 아래와 같은 오류가 여전히 발생한다.
+   * Symlink 폴더를 배포할 때, 동일 경로에 일반 폴더가 서버에 존재하는 경우
+      * 오류가 나지는 않으나, Symlink 복사되지 않는다. 
+      * OVERWRITE된 폴더를 삭제하여, 재배포를 해도 해당 폴더가 삭제되지 않는다 
+
 
 #### 에러 로그 
 **source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우**
@@ -83,31 +91,4 @@ aws deploy create-deployment
 2018-12-18 12:17:48 INFO  [codedeploy-agent(2824)]: Version file found in /opt/codedeploy-agent/.version with agent version OFFICIAL_1.0-1.1597_deb.
 ```
 
-### 기타 발견사항
-* Symlink 폴더를 배포할 때, 동일 경로에 일반 폴더가 서버에 존재하는 경우, 폴더가 OVERWRITE 되지 않음. ( 오류는 안남 ) => 원인 분석 필요
-* Symlink source 폴더를 OVERWRITE 옵션으로 배포했을 때, 이미 폴더가 존재하는 경우 Symlink가 생성되지 않는다. 
-   * clean-up 파일에 Symlink source 폴더가 추가되지 않는다. Symlink가 연결되어있는 폴더의 하위 파일들만 뜬다.
-      * OVERWRITE 상관없이 발생하는 오류인가.. ☹️
-#### 0fdac339-53b0-43d4-809a-26851ab1672f-cleanup 
-```
-/tmp/apps/app/modules/.DS_Store
-/tmp/apps/app/modules/site1
-/tmp/apps/app/modules/site1/module2
-/tmp/apps/app/modules/site1/module2/public
-/tmp/apps/app/modules/site1/module2/public/test
-/tmp/apps/app/modules/site1/module2/apps
-/tmp/apps/app/modules/site1/module2/apps/test
-/tmp/apps/app/modules/site1/module1
-/tmp/apps/app/modules/site1/module1/public
-/tmp/apps/app/modules/site1/module1/public/test
-/tmp/apps/app/modules/site1/module1/apps
-/tmp/apps/app/modules/site1/module1/apps/test
-/tmp/apps/app/modules/site1/.DS_Store
-/tmp/apps/app/symlink-folder/module2
-/tmp/apps/app/symlink-folder/module2/public
-/tmp/apps/app/symlink-folder/module2/public/test
-/tmp/apps/app/symlink-folder/module2/apps
-/tmp/apps/app/symlink-folder/module2/apps/test
-/tmp/apps/app/symlink-folder/module1
-/tmp/apps/app/symlink-folder/module1/public``` 
 
