@@ -19,11 +19,11 @@ aws deploy create-deployment
 | depth 1                                                       | depth 2              | condition                                                                                 | 변경전                            | 변경후                                                                                           |
 |---------------------------------------------------------------|----------------------|-------------------------------------------------------------------------------------------|-----------------------------------|--------------------------------------------------------------------------------------------------|
 | appspec > source 하위 폴더 안에 Symlink 파일/폴더가 있는 경우 | 파일 Symlink인 경우  | source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우 | 오류남                            | 정상처리                                                                                         |
-|                                                               | 폴더  Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. 하지만 Symlink 복사안됨 | 오류안남. 그러나 destination 폴더 하위에 잘못된 symlink 파일이 복사됨. 그리고 OVERWRITE된 폴더를 삭제하여, 재배포를 해도 해당 폴더가 삭제되지 않음 |
-|                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             | 오류남                            | 정상처리                                                                                         |
-|                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우                | 오류남                            | 정상처리                                                                                         |
-| appspec > source가 Symlink인 경우                             | 파일 Symlink인 경우  | -                                                                                         | 오류남                            | 정상처리                                                                                         |
-|                                                               | 폴더 Symlink인 경우  | -                                                                                         | 오류남                            | 오류안남. Symlink 복사안됨.                                                                      |
+|                                                               | 폴더  Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. 하지만 Symlink 복사안됨 | 정상처리                                                                                       |
+|                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             | 오류남                            | 정상처리                                                                                        |
+|                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우                | 오류남                            | 정상처리                                                                                        |
+| appspec > source가 Symlink인 경우                             | 파일 Symlink인 경우  | -                                                                                         | 오류남                            | 정상처리                                                                                        |
+|                                                               | 폴더 Symlink인 경우  | -                                                                                         | 오류남                            | 정상처리                                                                     |
 
 #### 요약
 * Symlink 함수에 force 옵션을 추가해도 아래와 같은 오류가 여전히 발생한다.
@@ -92,64 +92,10 @@ aws deploy create-deployment
 ```
 
 ## 해결방법
-CopyCommand > execute 함수가 실행될 때, force 옵션을 주면 되는줄 알았으나, 
-``FileUtils.symlink(File.readlink(@source), @destination, :force => true)`` _이렇게_
+symlink 파일을 복사할 때, destination 경로에 동일한 이름의 폴더가 있는 경우, ``FileUtils.symlink`` 함수에 ``force=>true`옵션을 추가해도 symlink가 정상적으로 복사되지 않는다. 
+그래서 CopyCommand의 execute 함수를 호출하기 전에, OverWrite 옵션을 줬는데 동일한 경로에 파일/폴더가 있는 경우 
+명시적으로 삭제해주도록 처리. 
 
-destination에 존재하는게 폴더면, 기대하지 않은 포맷의 symlink 파일이 생성된다.
 
-그 이유는, FileUtils > fu_each_src_dest0 함수에서 디렉토리인 경우, 
-destination 경로에 source 경로를 붙여버린다. 👎  .. 
 
-``` ruby
-  def ln_s(src, dest, force: nil, noop: nil, verbose: nil)
-    fu_output_message "ln -s#{force ? 'f' : ''} #{[src,dest].flatten.join ' '}" if verbose
-    return if noop
-    fu_each_src_dest0(src, dest) do |s,d|
-      remove_file d, true if force
-      File.symlink s, d
-    end
-  end
 
-  def fu_each_src_dest0(src, dest)   #:nodoc:
-    if tmp = Array.try_convert(src)
-      tmp.each do |s|
-        s = File.path(s)
-        yield s, File.join(dest, File.basename(s))
-      end
-    else
-      src = File.path(src)
-      if File.directory?(dest) # 동일한 경로에 directory가 있는 경우, 디렉토리 하위에 symlink 파일을 만든다
-        yield src, File.join(dest, File.basename(src))
-      else
-        yield src, File.path(dest)
-      end
-    end
-  end
-```
-
-#### 오류 예시
-sym-folder 폴더에 apps가 symlink으로 걸려야하는데, sym-folder 폴더 안에 apps라는 symlink 파일이 생김; 
-
-```
-➜  app ls
-apps  modules  public  sym-folder
-➜  app ls -al
-total 32
-drwxr-xr-x 6 root root 4096 Dec 26 11:55 .
-drwxr-xr-x 3 root root 4096 Dec 26 11:54 ..
-drwxr-xr-x 4 root root 4096 Dec 26 11:55 apps
--rw-r--r-- 1 root root 6148 Dec 26 11:55 .DS_Store
-drwxr-xr-x 4 root root 4096 Dec 26 11:55 modules
-drwxr-xr-x 4 root root 4096 Dec 26 11:55 public
-drwxr-xr-x 2 root root 4096 Dec 26 11:55 sym-folder
-➜  app cd sym-folder
-➜  sym-folder ls
-apps
-➜  sym-folder ls -al
-total 8
-drwxr-xr-x 2 root root 4096 Dec 26 11:55 .
-drwxr-xr-x 6 root root 4096 Dec 26 11:55 ..
-lrwxrwxrwx 1 root root    4 Dec 26 11:55 apps -> apps
-➜  sym-folder cd apps
-autoenv_cd:cd:3: too many levels of symbolic links: apps
-```
