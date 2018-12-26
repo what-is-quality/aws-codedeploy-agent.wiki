@@ -126,3 +126,30 @@ destination 경로에 source 경로를 붙여버린다. 👎  ..
     end
   end
 ```
+
+#### 오류 예시
+sym-folder 폴더에 apps가 symlink으로 걸려야하는데, sym-folder 폴더 안에 apps라는 symlink 파일이 생김; 
+
+```
+➜  app ls
+apps  modules  public  sym-folder
+➜  app ls -al
+total 32
+drwxr-xr-x 6 root root 4096 Dec 26 11:55 .
+drwxr-xr-x 3 root root 4096 Dec 26 11:54 ..
+drwxr-xr-x 4 root root 4096 Dec 26 11:55 apps
+-rw-r--r-- 1 root root 6148 Dec 26 11:55 .DS_Store
+drwxr-xr-x 4 root root 4096 Dec 26 11:55 modules
+drwxr-xr-x 4 root root 4096 Dec 26 11:55 public
+drwxr-xr-x 2 root root 4096 Dec 26 11:55 sym-folder
+➜  app cd sym-folder
+➜  sym-folder ls
+apps
+➜  sym-folder ls -al
+total 8
+drwxr-xr-x 2 root root 4096 Dec 26 11:55 .
+drwxr-xr-x 6 root root 4096 Dec 26 11:55 ..
+lrwxrwxrwx 1 root root    4 Dec 26 11:55 apps -> apps
+➜  sym-folder cd apps
+autoenv_cd:cd:3: too many levels of symbolic links: apps
+```
