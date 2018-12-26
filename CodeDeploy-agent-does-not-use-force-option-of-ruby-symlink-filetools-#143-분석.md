@@ -94,7 +94,7 @@ aws deploy create-deployment
 ```
 
 ## 해결방법
-symlink 파일을 복사할 때, destination 경로에 동일한 이름의 폴더가 있는 경우, ``FileUtils.symlink`` 함수에 ``force=>true`옵션을 추가해도 symlink가 정상적으로 복사되지 않는다. 
+symlink 파일을 복사할 때, destination 경로에 동일한 이름의 폴더가 있는 경우, `FileUtils.symlink` 함수에 `force=>true`옵션을 추가해도 symlink가 정상적으로 복사되지 않는다. 
 그래서 CopyCommand의 execute 함수를 호출하기 전에, OverWrite 옵션을 줬는데 동일한 경로에 파일/폴더가 있는 경우 
 명시적으로 삭제해주도록 처리. 
 
