@@ -29,9 +29,10 @@ aws deploy create-deployment
 * Symlink 함수에 force 옵션을 추가해도 아래와 같은 오류가 여전히 발생한다.
    * Symlink 폴더를 배포할 때, 동일 경로에 일반 폴더가 서버에 존재하는 경우
       * 오류가 나지는 않으나, destination 폴더 안에 symlink 파일이 복사된다. 
-      * OVERWRITE된 폴더를 삭제하여, 재배포를 해도 해당 폴더가 삭제되지 않는다. 
-       * 휘동님이 공유주셨던, clean up 파일 삭제와 관련 있다.
-       * destination 폴더 안에 symlink 파일이 복사되었는데, 해당 파일은 clean-up 파일에 등록되어있지 않다. 그래서 삭제 대상에서 제외되었다. 
+      * OVERWRITE된 폴더를 삭제하여, 재배포를 해도 해당 폴더가 삭제되지 않는다. ( 재배포를 할때 clean-up 대상에서 제외됨 )
+         * 이유
+            * 기존 폴더를 symlink 파일로 덮어쓰려고 하니, 폴더 하위에 symlink 파일이 생겼는데, 
+            * 이건 cleanup 파일에 추가된 파일이 아니여서, RemoveCommand에서 제외된거였음
 
 
 #### 에러 로그 
