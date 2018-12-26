@@ -19,7 +19,7 @@ aws deploy create-deployment
 | depth 1                                                       | depth 2              | condition                                                                                 | 변경전                            | 변경후                                                                                           |
 |---------------------------------------------------------------|----------------------|-------------------------------------------------------------------------------------------|-----------------------------------|--------------------------------------------------------------------------------------------------|
 | appspec > source 하위 폴더 안에 Symlink 파일/폴더가 있는 경우 | 파일 Symlink인 경우  | source 파일이 Symlink이고, destination에 같은 이름의 일반 파일 / Symlink 파일이 있는 경우 | 오류남                            | 정상처리                                                                                         |
-|                                                               | 폴더  Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. 하지만 Symlink 복사안됨 | 오류안남. Symlink 복사안됨. OVERWRITE된 폴더를 삭제하여, 재배포를 해도 해당 폴더가 삭제되지 않음 |
+|                                                               | 폴더  Symlink인 경우 | source 폴더가 Symlink이고, destination에 같은 이름의 일반 폴더가 있는 경우                | 오류안남. 하지만 Symlink 복사안됨 | 오류안남. 그러나 destination 폴더 하위에 잘못된 symlink 파일이 복사됨. 그리고 OVERWRITE된 폴더를 삭제하여, 재배포를 해도 해당 폴더가 삭제되지 않음 |
 |                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 Symlink 폴더가 있는 경우             | 오류남                            | 정상처리                                                                                         |
 |                                                               |                      | source 폴더가 Symlink이고, destination에 같은 이름의 일반 파일이 있는 경우                | 오류남                            | 정상처리                                                                                         |
 | appspec > source가 Symlink인 경우                             | 파일 Symlink인 경우  | -                                                                                         | 오류남                            | 정상처리                                                                                         |
@@ -91,4 +91,38 @@ aws deploy create-deployment
 2018-12-18 12:17:48 INFO  [codedeploy-agent(2824)]: Version file found in /opt/codedeploy-agent/.version with agent version OFFICIAL_1.0-1.1597_deb.
 ```
 
+## 해결방법
+CopyCommand > execute 함수가 실행될 때, force 옵션을 주면 되는줄 알았으나, 
+``FileUtils.symlink(File.readlink(@source), @destination, :force => true)`` _이렇게_
 
+destination에 존재하는게 폴더면, 기대하지 않은 포맷의 symlink 파일이 생성된다.
+
+그 이유는, FileUtils > fu_each_src_dest0 함수에서 디렉토리인 경우, 
+destination 경로에 source 경로를 붙여버린다. 👎  .. 
+
+``` ruby
+  def ln_s(src, dest, force: nil, noop: nil, verbose: nil)
+    fu_output_message "ln -s#{force ? 'f' : ''} #{[src,dest].flatten.join ' '}" if verbose
+    return if noop
+    fu_each_src_dest0(src, dest) do |s,d|
+      remove_file d, true if force
+      File.symlink s, d
+    end
+  end
+
+  def fu_each_src_dest0(src, dest)   #:nodoc:
+    if tmp = Array.try_convert(src)
+      tmp.each do |s|
+        s = File.path(s)
+        yield s, File.join(dest, File.basename(s))
+      end
+    else
+      src = File.path(src)
+      if File.directory?(dest) # 동일한 경로에 directory가 있는 경우, 디렉토리 하위에 symlink 파일을 만든다
+        yield src, File.join(dest, File.basename(src))
+      else
+        yield src, File.path(dest)
+      end
+    end
+  end
+```
